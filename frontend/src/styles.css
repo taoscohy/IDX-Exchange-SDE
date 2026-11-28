@@ -10,7 +10,8 @@ button { font: inherit; }
 .listings-page { max-width: 1320px; margin: auto; padding: 0 32px 64px; min-height: calc(100vh - 158px); }
 .property-filters { display: flex; flex-wrap: wrap; gap: 16px; padding: 24px 0; }
 .property-filters label { display: flex; flex-direction: column; gap: 6px; flex: 1 1 160px; min-width: 0; }
-.property-filters input, .property-filters select { width: 100%; padding: 10px; border: 1px solid #dfe5df; border-radius: 7px; background: #fff; color: inherit; font: inherit; }
+.property-filters input, .property-filters select, .property-sorting select { width: 100%; padding: 10px; border: 1px solid #dfe5df; border-radius: 7px; background: #fff; color: inherit; font: inherit; }
+.property-sorting { display: flex; flex-direction: column; gap: 6px; max-width: 260px; }
 .filter-actions { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
 .page-intro { padding: 58px 0 40px; border-bottom: 1px solid #dfe5df; }
 .eyebrow { color: #356b5c; font-size: 11px; font-weight: 750; letter-spacing: 2px; }

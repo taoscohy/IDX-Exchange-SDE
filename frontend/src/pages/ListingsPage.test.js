@@ -185,6 +185,55 @@ describe("pagination and filters", () => {
     }));
   });
 
+  test("sorting persists across pages and retry, then resets on search and clear", async () => {
+    render(<ListingsPage />);
+    await screen.findByText("Showing 1-20 of 45 properties");
+    fireEvent.change(screen.getByLabelText("City"), { target: { value: "Oakland" } });
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    await screen.findByText("Showing 1-20 of 45 properties");
+    fireEvent.change(screen.getByLabelText("Sort by"), { target: { value: "L_SystemPrice:desc" } });
+    await screen.findByText("Showing 1-20 of 45 properties");
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    await screen.findByText("Showing 21-40 of 45 properties");
+    expect(fetchProperties).toHaveBeenLastCalledWith({ city: "Oakland", sortBy: "L_SystemPrice", sortOrder: "desc", limit: 20, offset: 20 }, expect.any(Object));
+
+    fetchProperties.mockRejectedValueOnce(new Error("Sorted request failed"));
+    fireEvent.change(screen.getByLabelText("Sort by"), { target: { value: "ListingContractDate:desc" } });
+    await screen.findByRole("alert");
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    await screen.findByText("Showing 1-20 of 45 properties");
+    expect(fetchProperties).toHaveBeenLastCalledWith({ city: "Oakland", sortBy: "ListingContractDate", sortOrder: "desc", limit: 20, offset: 0 }, expect.any(Object));
+
+    fireEvent.change(screen.getByLabelText("City"), { target: { value: "Irvine" } });
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    await screen.findByText("Showing 1-20 of 45 properties");
+    expect(screen.getByLabelText("Sort by").value).toBe("");
+    expect(fetchProperties).toHaveBeenLastCalledWith({ city: "Irvine", limit: 20, offset: 0 }, expect.any(Object));
+
+    fireEvent.change(screen.getByLabelText("Sort by"), { target: { value: "L_Keyword2:asc" } });
+    await screen.findByText("Showing 1-20 of 45 properties");
+    fireEvent.click(screen.getByRole("button", { name: "Clear Filters" }));
+    await screen.findByText("Showing 1-20 of 45 properties");
+    expect(screen.getByLabelText("Sort by").value).toBe("");
+    expect(fetchProperties).toHaveBeenLastCalledWith({ limit: 20, offset: 0 }, expect.any(Object));
+  });
+
+  test("every sort option sends the actual SQL column and order without React console warnings", async () => {
+    const warn = jest.spyOn(console, "warn");
+    const error = jest.spyOn(console, "error");
+    render(<ListingsPage />);
+    await screen.findByText("Showing 1-20 of 45 properties");
+    for (const sortBy of ["L_SystemPrice", "ListingContractDate", "LM_Int2_3", "L_Keyword2"]) {
+      for (const sortOrder of ["asc", "desc"]) {
+        fireEvent.change(screen.getByLabelText("Sort by"), { target: { value: `${sortBy}:${sortOrder}` } });
+        await screen.findByText("Showing 1-20 of 45 properties");
+        expect(fetchProperties).toHaveBeenLastCalledWith({ sortBy, sortOrder, limit: 20, offset: 0 }, expect.any(Object));
+      }
+    }
+    expect(warn).not.toHaveBeenCalled();
+    expect(error).not.toHaveBeenCalled();
+  });
+
   test("renders controls below listings and navigates with correct ranges and scrolling", async () => {
     render(<ListingsPage />);
     expect(await screen.findByText("Showing 1-20 of 45 properties")).toBeTruthy();

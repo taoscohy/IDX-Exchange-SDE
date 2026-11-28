@@ -2,6 +2,7 @@ import express from "express";
 import pool from "../db.js";
 
 const router = express.Router();
+const sortColumns = ["L_SystemPrice", "ListingContractDate", "LM_Int2_3", "L_Keyword2"];
 
 // Check that a query parameter contains a valid, positive number
 function validNumber(value) {
@@ -21,7 +22,18 @@ router.get("/", async (req, res) => {
   const maxPrice = req.query.maxPrice;
   const beds = req.query.beds;
   const baths = req.query.baths;
- 
+  const sortBy = req.query.sortBy;
+  const sortOrder = req.query.sortOrder ?? "asc";
+
+  if (sortBy !== undefined && !sortColumns.includes(sortBy)) {
+    return res.status(400).json({ error: `sortBy must be one of: ${sortColumns.join(", ")}` });
+  }
+  if (typeof sortOrder !== "string" || !["asc", "desc"].includes(sortOrder.toLowerCase())) {
+    return res.status(400).json({ error: "sortOrder must be asc or desc" });
+  }
+  const orderBy = sortBy
+    ? `${sortBy} ${sortOrder.toUpperCase()}, L_ListingID ASC, id ASC`
+    : "L_ListingID";
 
   // Check pagination before running any database queries
   if ((req.query.limit !== undefined && !validNumber(req.query.limit)) ||
@@ -121,7 +133,7 @@ router.get("/", async (req, res) => {
               L_Photos, L_Keyword2, LM_Dec_3, LM_Int2_3
        FROM rets_property
        ${where}
-       ORDER BY L_ListingID
+       ORDER BY ${orderBy}
        LIMIT ? OFFSET ?`,
       [...values, limit, offset]
     );
