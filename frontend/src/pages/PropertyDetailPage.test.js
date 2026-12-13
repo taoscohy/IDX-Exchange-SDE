@@ -48,7 +48,8 @@ test.each([["0.1234", "0.1234"], [1.5, "1.5"], [null, "—"]])(
     fetchProperty.mockResolvedValue({ ...property, LotSizeAcres: acres, LotSizeSquareFeet: 43560 });
     render(<App />);
     const label = await screen.findByText("Lot size (acres)");
-    expect(within(label.parentElement).getByRole("definition").textContent).toBe(expected);
+    const index = screen.getAllByRole("term").indexOf(label);
+    expect(screen.getAllByRole("definition")[index].textContent).toBe(expected);
     expect(screen.queryByText("Lot size (sq ft)")).toBeNull();
   }
 );
@@ -81,8 +82,8 @@ test("gallery selects thumbnails, focuses the lightbox, navigates, and closes wi
   expect(within(opener).getByRole("img").src).toContain("two.jpg");
   fireEvent.click(opener);
   const dialog = screen.getByRole("dialog");
-  expect(document.activeElement).toBe(dialog);
-  fireEvent.keyDown(document.activeElement, { key: "ArrowRight" });
+  expect(dialog.matches(":focus")).toBe(true);
+  fireEvent.keyDown(dialog, { key: "ArrowRight" });
   expect(within(dialog).getByText("1 / 2")).toBeTruthy();
   fireEvent.click(within(dialog).getByRole("button", { name: "Previous photo" }));
   expect(within(dialog).getByText("2 / 2")).toBeTruthy();
@@ -92,10 +93,11 @@ test("gallery selects thumbnails, focuses the lightbox, navigates, and closes wi
   fireEvent.click(within(dialog).getByRole("img"));
   expect(screen.getByRole("dialog")).toBeTruthy();
   fireEvent.keyDown(dialog, { key: "Tab" });
-  expect(dialog.contains(document.activeElement)).toBe(true);
-  fireEvent.keyDown(document.activeElement, { key: "Escape" });
+  const closeButton = within(dialog).getByRole("button", { name: "Close lightbox" });
+  expect(closeButton.matches(":focus")).toBe(true);
+  fireEvent.keyDown(closeButton, { key: "Escape" });
   expect(screen.queryByRole("dialog")).toBeNull();
-  expect(document.activeElement).toBe(opener);
+  expect(opener.matches(":focus")).toBe(true);
   fireEvent.click(opener);
   fireEvent.click(screen.getByRole("dialog"));
   expect(screen.queryByRole("dialog")).toBeNull();
@@ -110,9 +112,9 @@ test("single-photo carousel and gallery work without navigation arrows", () => {
   expect(within(screen.getByRole("dialog")).getByText("1 / 1")).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Next photo" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Previous photo" })).toBeNull();
-  fireEvent.keyDown(document.activeElement, { key: "ArrowRight" });
+  fireEvent.keyDown(screen.getByRole("dialog"), { key: "ArrowRight" });
   expect(within(screen.getByRole("dialog")).getByRole("img").src).toContain("one.jpg");
-  fireEvent.keyDown(document.activeElement, { key: "Escape" });
+  fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
   expect(screen.queryByRole("dialog")).toBeNull();
 });
 

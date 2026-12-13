@@ -12,7 +12,7 @@ app.use((req, res, next) => {
   const started = process.hrtime.bigint();
   res.on("finish", () => {
     const durationMs = Number(process.hrtime.bigint() - started) / 1e6;
-    console.log(JSON.stringify({
+    console.info(JSON.stringify({
       method: req.method,
       url: req.originalUrl,
       timestamp,

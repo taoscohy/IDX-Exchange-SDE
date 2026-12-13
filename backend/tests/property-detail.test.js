@@ -7,7 +7,7 @@ const { default: app } = await import("../app.js");
 let log;
 beforeEach(() => {
   execute.mockReset();
-  log = jest.spyOn(console, "log").mockImplementation(() => {});
+  log = jest.spyOn(console, "info").mockImplementation(() => {});
 });
 afterEach(() => jest.restoreAllMocks());
 

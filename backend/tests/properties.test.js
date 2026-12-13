@@ -77,7 +77,7 @@ test.each([
 });
 
 test("successful requests log a finite response time in milliseconds", async () => {
-  const log = jest.spyOn(console, "log").mockImplementation(() => {});
+  const log = jest.spyOn(console, "info").mockImplementation(() => {});
   try {
     mockExecute.mockResolvedValueOnce([[{ total: 0 }]]).mockResolvedValueOnce([[]]);
     await request(app).get("/api/properties?sortBy=L_SystemPrice&sortOrder=asc");

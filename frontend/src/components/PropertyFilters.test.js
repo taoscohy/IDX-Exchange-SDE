@@ -5,7 +5,6 @@ let onSearch;
 
 beforeEach(() => {
   onSearch = jest.fn();
-  render(<PropertyFilters onSearch={onSearch} />);
 });
 
 function changeFilter(label, value) {
@@ -13,6 +12,7 @@ function changeFilter(label, value) {
 }
 
 test("renders six labeled inputs with beds and baths dropdowns", () => {
+  render(<PropertyFilters onSearch={onSearch} />);
   const fields = ["City", "ZIP code", "Minimum price", "Maximum price", "Beds", "Baths"];
   const inputs = fields.map(label => screen.getByLabelText(label));
 
@@ -25,6 +25,7 @@ test("renders six labeled inputs with beds and baths dropdowns", () => {
 });
 
 test("submits combined filters only when Search is submitted", () => {
+  render(<PropertyFilters onSearch={onSearch} />);
   const filters = { city: "San Jose", zipcode: "95112", minPrice: "0", maxPrice: "900000", beds: "3", baths: "2.5" };
   const labels = { city: "City", zipcode: "ZIP code", minPrice: "Minimum price", maxPrice: "Maximum price", beds: "Beds", baths: "Baths" };
 
@@ -37,6 +38,7 @@ test("submits combined filters only when Search is submitted", () => {
 });
 
 test("trims text and excludes empty filters from submission", () => {
+  render(<PropertyFilters onSearch={onSearch} />);
   changeFilter("City", " San Jose ");
   changeFilter("ZIP code", "   ");
   fireEvent.click(screen.getByRole("button", { name: "Search" }));
@@ -45,6 +47,7 @@ test("trims text and excludes empty filters from submission", () => {
 });
 
 test("Clear Filters resets every input and requests unfiltered results", () => {
+  render(<PropertyFilters onSearch={onSearch} />);
   changeFilter("City", "San Jose");
   changeFilter("ZIP code", "95112");
   changeFilter("Minimum price", "100000");

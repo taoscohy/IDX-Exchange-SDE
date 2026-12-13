@@ -43,8 +43,8 @@ test.each([
 ])("shows the correct page numbers and ellipsis on page %i", (currentPage, expected) => {
   render(<Pagination currentPage={currentPage} totalPages={24} onPageChange={jest.fn()} />);
 
-  const controls = screen.getByRole("navigation", { name: "Pagination" }).children;
-  expect(Array.from(controls, control => control.textContent)).toEqual(["Previous", ...expected, "Next"]);
+  expect(screen.getByRole("navigation", { name: "Pagination" }).textContent)
+    .toBe(["Previous", ...expected, "Next"].join(""));
 });
 
 test("shows every page without ellipsis for small page counts", () => {
