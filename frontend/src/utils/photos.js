@@ -20,7 +20,3 @@ export function parsePhotos(photos) {
   }
   return urls;
 }
-
-export function firstPhotoUrl(photos) {
-  return parsePhotos(photos)[0] ?? null;
-}

@@ -38,7 +38,7 @@ try {
         maxMs: Number(samples[14].toFixed(3))
       });
     }
-    console.log(JSON.stringify({ version, rows, warmups: 3, samples: 15, measurements }, null, 2));
+    console.info(JSON.stringify({ version, rows, warmups: 3, samples: 15, measurements }, null, 2));
   } finally {
     connection.release();
   }
