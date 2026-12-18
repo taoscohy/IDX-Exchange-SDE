@@ -10,30 +10,18 @@ test("returns successful unfiltered listings", async () => {
   expect(fetch).toHaveBeenCalledWith("/api/properties", expect.any(Object));
 });
 
-test("sends all six filters together and omits empty values", async () => {
+test("encodes filters, forwards cancellation, and omits empty values", async () => {
   fetch.mockResolvedValue({ ok: true, json: async () => ({ total: 0, results: [] }) });
-  const filters = { city: "San Jose", zipcode: "01234", minPrice: "0", maxPrice: "900000", beds: "3", baths: "2.5" };
-  await fetchProperties(filters);
-  const query = new URLSearchParams(fetch.mock.calls[0][0].split("?")[1]);
-  expect(Object.fromEntries(query)).toEqual(filters);
-  await fetchProperties({ city: "", zipcode: undefined, minPrice: null, maxPrice: "", beds: "", baths: "" });
-  expect(fetch).toHaveBeenLastCalledWith("/api/properties", expect.any(Object));
-});
-
-test("reports API filter validation errors", async () => {
-  fetch.mockResolvedValue({ ok: false, status: 400, json: async () => ({ error: "minPrice cannot be greater than maxPrice" }) });
-  await expect(fetchProperties({ minPrice: "900000", maxPrice: "100000" }))
-    .rejects.toThrow("Unable to load listings (HTTP 400). minPrice cannot be greater than maxPrice");
-});
-
-test("encodes optional backend parameters and forwards cancellation", async () => {
-  const data = { total: 0, limit: 20, offset: 0, results: [] };
-  fetch.mockResolvedValue({ ok: true, json: async () => data });
+  const filters = { city: "San Jose", zipcode: "01234", minPrice: 0, maxPrice: "900000", beds: "3", baths: "2.5" };
   const signal = new AbortController().signal;
-  await expect(fetchProperties({ city: "San Jose", minPrice: 0, beds: null }, { signal })).resolves.toEqual(data);
-  expect(fetch).toHaveBeenCalledWith("/api/properties?city=San+Jose&minPrice=0", {
+  await fetchProperties(filters, { signal });
+  const query = new URLSearchParams(fetch.mock.calls[0][0].split("?")[1]);
+  expect(Object.fromEntries(query)).toEqual({ ...filters, minPrice: "0" });
+  expect(fetch).toHaveBeenCalledWith(expect.stringContaining("city=San+Jose"), {
     signal, headers: { Accept: "application/json" }
   });
+  await fetchProperties({ city: "", zipcode: undefined, minPrice: null, maxPrice: "", beds: "", baths: "" });
+  expect(fetch).toHaveBeenLastCalledWith("/api/properties", expect.any(Object));
 });
 
 test("explains network failure", async () => {

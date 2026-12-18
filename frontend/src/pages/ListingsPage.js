@@ -13,6 +13,7 @@ export default function ListingsPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage] = useState(20);
   const activeRequest = useRef(null);
+  // The UI starts at page 1; SQL offsets count rows skipped from zero.
   const offset = (currentPage - 1) * itemsPerPage;
 
   function handleSearch(params) {
@@ -102,6 +103,7 @@ export default function ListingsPage() {
                 {data.results.map(property => <PropertyCard key={property.L_ListingID} property={property} />)}
               </div>
             )}
+            {/* Round up so a partially filled final page is still reachable. */}
             <Pagination currentPage={currentPage} totalPages={Math.ceil(data.total / itemsPerPage)} onPageChange={handlePageChange} />
           </>
         )}

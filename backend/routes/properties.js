@@ -4,7 +4,7 @@ import pool from "../db.js";
 const router = express.Router();
 const sortColumns = ["L_SystemPrice", "ListingContractDate", "LM_Int2_3", "L_Keyword2"];
 
-// Check that a query parameter contains a valid, positive number
+// Reject blank strings before Number() can turn them into a valid zero.
 function validNumber(value) {
   return typeof value === "string" &&
     value.trim() !== "" &&
@@ -31,11 +31,12 @@ router.get("/", async (req, res) => {
   if (typeof sortOrder !== "string" || !["asc", "desc"].includes(sortOrder.toLowerCase())) {
     return res.status(400).json({ error: "sortOrder must be asc or desc" });
   }
+  // SQL placeholders cannot represent column names; only validated sort options go here.
+  // The extra IDs keep equal sort values in a consistent order across pages.
   const orderBy = sortBy
     ? `${sortBy} ${sortOrder.toUpperCase()}, L_ListingID ASC, id ASC`
     : "L_ListingID";
 
-  // Check pagination before running any database queries
   if ((req.query.limit !== undefined && !validNumber(req.query.limit)) ||
       !Number.isSafeInteger(limit) || limit < 1 || limit > 100) {
     return res.status(400).json({ error: "limit must be an integer between 1 and 100" });
@@ -46,7 +47,6 @@ router.get("/", async (req, res) => {
     return res.status(400).json({ error: "offset must be a positive whole integer" });
   }
 
-  // Validate property filters
   if (city !== undefined &&
       (typeof city !== "string" || !city.trim() || city.length > 100)) {
     return res.status(400).json({ error: "city cannot be empty (max 100 characters)" });
@@ -57,7 +57,6 @@ router.get("/", async (req, res) => {
     return res.status(400).json({ error: "zipcode must be a valid US ZIP code" });
   }
 
-  // Check all four numeric filters using the same validation
   const numericFilters = { minPrice, maxPrice, beds, baths };
 
   for (const [name, value] of Object.entries(numericFilters)) {
@@ -79,13 +78,12 @@ router.get("/", async (req, res) => {
     });
   }
 
-  // Build the filters based on what the user searches for
+  // Keep values in the same order as their placeholders and out of the SQL text.
   const conditions = [];
   const values = [];
 
-  // Add conditions for provided filters
   if (city !== undefined) {
-    // Ignore differences in capitalization and extra spaces
+    // Imported city names have inconsistent casing and surrounding spaces.
     conditions.push("LOWER(TRIM(L_City)) = LOWER(TRIM(?))");
     values.push(city);
   }
@@ -115,19 +113,17 @@ router.get("/", async (req, res) => {
     values.push(Number(baths));
   }
 
-  // Combine the filters with AND, or leave WHERE out if there are none
   const where = conditions.length
     ? `WHERE ${conditions.join(" AND ")}`
     : "";
 
   try {
-    // Count all properties that match the filters
+    // Use the same filters for both queries so total describes the whole result set.
     const [[{ total }]] = await pool.execute(
       `SELECT COUNT(*) AS total FROM rets_property ${where}`,
       values
     );
 
-    // Get just the properties needed for the current page
     const [results] = await pool.execute(
       `SELECT L_ListingID, L_Address, L_City, L_State, L_SystemPrice,
               L_Photos, L_Keyword2, LM_Dec_3, LM_Int2_3

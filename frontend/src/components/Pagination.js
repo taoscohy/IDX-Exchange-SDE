@@ -5,8 +5,10 @@ export default function Pagination({ currentPage, totalPages, onPageChange }) {
   if (totalPages <= 7) {
     for (let page = 1; page <= totalPages; page++) pages.push(page);
   } else {
+    // Reserve the first and last pages and keep a useful window near either end.
     let start = Math.max(2, Math.min(currentPage - 1, totalPages - 3));
     let end = Math.min(totalPages - 1, Math.max(currentPage + 1, 4));
+    // Show a single missing page instead of replacing it with an ellipsis.
     if (start === 3) start = 2;
     if (end === totalPages - 2) end = totalPages - 1;
 

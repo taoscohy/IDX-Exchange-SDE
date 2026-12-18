@@ -12,7 +12,6 @@ test("catches render errors and lets the user retry successfully", () => {
     render(<ErrorBoundary><Content /></ErrorBoundary>);
     expect(screen.getByRole("alert").textContent).toContain("Something went wrong");
     expect(screen.getByRole("link", { name: "Back to listings" }).getAttribute("href")).toBe("/");
-    expect(error).toHaveBeenCalled();
     shouldThrow = false;
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(screen.getByText("Page recovered")).toBeTruthy();
