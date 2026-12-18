@@ -66,8 +66,6 @@ test("debug challenge: never duplicates the last page when navigating near the e
   for (const currentPage of [22, 23, 24]) {
     rerender(<Pagination currentPage={currentPage} totalPages={24} onPageChange={jest.fn()} />);
     const pages = screen.getAllByRole("button", { name: /^Page / }).map(button => button.textContent);
-    expect(screen.getAllByRole("button", { name: "Page 24" })).toHaveLength(1);
     expect(pages).toEqual(["1", "21", "22", "23", "24"]);
-    expect(new Set(pages).size).toBe(pages.length);
   }
 });

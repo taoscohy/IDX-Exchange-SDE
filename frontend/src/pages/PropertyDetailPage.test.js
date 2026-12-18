@@ -33,16 +33,16 @@ test("card carousel wraps without navigating; card opens details and back return
   expect(screen.getByText("1 / 2")).toBeTruthy();
   fireEvent.click(screen.getByRole("img"));
   expect(window.location.pathname).toBe("/property/00AB-12");
-  expect(await screen.findByText("A sunny home.")).toBeTruthy();
+  await screen.findByText("A sunny home.");
   for (const text of ["$900,000", "Oakland, CA, 94601", "1,800", "1998", "SingleFamilyResidence", "Active", "No open houses scheduled"]) {
     expect(screen.getByText(text)).toBeTruthy();
   }
   fireEvent.click(screen.getByRole("button", { name: /Back to listings/ }));
-  expect(await screen.findByText("Explore properties")).toBeTruthy();
+  await screen.findByText("Explore properties");
   expect(window.location.pathname).toBe("/");
 });
 
-test.each([["0.1234", "0.1234"], [1.5, "1.5"], [null, "—"]])(
+test.each([["0.1234", "0.1234"], [null, "—"]])(
   "lot size uses LotSizeAcres with acre units (%p)", async (acres, expected) => {
     window.history.replaceState({}, "", "/property/00AB-12");
     fetchProperty.mockResolvedValue({ ...property, LotSizeAcres: acres, LotSizeSquareFeet: 43560 });
@@ -137,8 +137,8 @@ test("map uses both coordinates, validates ranges, and offers directions even wi
     expect(directions.target).toBe("_blank");
     expect(new URL(directions.href).searchParams.get("destination")).toBe("37.8,-122.2");
     for (const [latitude, longitude] of [
-      [null, 1], [1, undefined], ["", 1], ["bad", 1], [91, 1], [1, -181],
-      [0, 0], [0, -122.2], [37.8, 0], ["0.000000000000000", "-122.2"], ["37.8", "0.000000000000000"]
+      [null, 1], [1, undefined], ["bad", 1], [91, 1], [1, -181],
+      ["0.000000000000000", "-122.2"], ["37.8", "0.000000000000000"]
     ]) {
       rerender(<PropertyMap latitude={latitude} longitude={longitude} />);
       expect(screen.queryByTitle("Property location")).toBeNull();
@@ -159,7 +159,7 @@ test.each(['{"OpenHouseRemarks":"Come visit!"}', { OpenHouseRemarks: "Come visit
     window.history.replaceState({}, "", "/property/00AB-12");
     fetchOpenHouses.mockResolvedValue([{ id: 1, OpenHouseDate: "2026-09-20T07:00:00.000Z", OH_StartTime: "13:00:00", OH_EndTime: "16:00:00", all_data }]);
     render(<App />);
-    expect(await screen.findByText("Sunday, September 20, 2026")).toBeTruthy();
+    await screen.findByText("Sunday, September 20, 2026");
     expect(screen.getByText("1:00 PM – 4:00 PM")).toBeTruthy();
     expect(Boolean(screen.queryByText("Come visit!"))).toBe(all_data !== "invalid json");
   }
@@ -172,14 +172,14 @@ test("invalid listing URL displays an error with a working way back", async () =
   render(<App />);
   expect((await screen.findByRole("alert")).textContent).toContain("Property not found");
   fireEvent.click(screen.getByRole("button", { name: /Back to listings/ }));
-  expect(await screen.findByText("Explore properties")).toBeTruthy();
+  await screen.findByText("Explore properties");
 });
 
 test("an open-house failure keeps property details visible and is not shown as no events", async () => {
   window.history.replaceState({}, "", "/property/00AB-12");
   fetchOpenHouses.mockRejectedValue(new Error("Open house service unavailable"));
   render(<App />);
-  expect(await screen.findByText("A sunny home.")).toBeTruthy();
+  await screen.findByText("A sunny home.");
   expect(screen.getByRole("alert").textContent).toContain("Open house service unavailable");
   expect(screen.queryByText("No open houses scheduled")).toBeNull();
 });

@@ -1,4 +1,5 @@
 export function parsePhotos(photos) {
+  // Imported photo data may be JSON text or an array; malformed rows need a placeholder.
   if (typeof photos === "string") {
     try {
       photos = JSON.parse(photos);
